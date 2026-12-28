@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monday Music Workshops | Mr Alford</title>
+<meta name="description" content="Five hands-on workshops for musicians, every Monday 8–9:30pm at the Merri Bar in Preston. Only 20 spots each. Book online.">
+<meta name="theme-color" content="#ffb90f">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- What Facebook, Instagram and Messenger show when the link is shared -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mr Alford">
+<meta property="og:url" content="https://workshops.mralford.com/">
+<meta property="og:title" content="Monday Music Workshops at the Merri Bar">
+<meta property="og:description" content="Five hands-on workshops for musicians, every Monday 8–9:30pm in the Merri Bar beer garden, Preston. Only 20 spots each.">
+<meta property="og:image" content="https://workshops.mralford.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mr Alford Monday Music Workshops, every Monday 8 to 9:30pm at the Merri Bar, Preston">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #ffb90f; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 700 16px/1.4 system-ui, sans-serif; color: #141414; pointer-events: none; transition: opacity .3s; }
+  #loading.gone { opacity: 0; }
+  noscript a { color: #141414; }
+</style>
+</head>
+<body>
+<div id="loading">Loading workshops…</div>
+<iframe id="app" title="Monday Music Workshops booking" allow="clipboard-write"></iframe>
+<noscript><p style="padding:2rem;font-family:sans-serif">This booking page needs JavaScript turned on.</p></noscript>
+
+<script>
+// The booking system is a Google Apps Script web app. This page shows it inside itself, so the
+// address bar always says workshops.mralford.com.
+// If the web app is ever re-deployed as a NEW deployment, paste its new /exec address here.
+var APP = "https://script.google.com/macros/s/AKfycbx5o4YqOzcPdzmmsrgAFG4nSyiYgbivF8hvYEUzoyVqCDd0F2s7wv5dcTIwNHAiyQ_3/exec";
+
+var frame = document.getElementById("app");
+var loading = document.getElementById("loading");
+frame.addEventListener("load", function () { loading.className = "gone"; });
+
+// Only pass on the site's own settings (which workshop, bundle, booking reference)
+function cleanSearch(search) {
+  var inp = new URLSearchParams(search || ""), out = new URLSearchParams();
+  ["list", "bundle", "booking"].forEach(function (k) { if (inp.has(k)) out.set(k, inp.get(k)); });
+  var s = out.toString();
+  return s ? "?" + s : "";
+}
+
+function show(search) {
+  var s = cleanSearch(search), url = APP + (s ? s + "&" : "?") + "embed=1";
+  // replace() swaps the page without adding an extra step to the Back button
+  if (frame.getAttribute("src")) frame.contentWindow.location.replace(url);
+  else frame.src = url;
+  window.scrollTo(0, 0);
+}
+
+// The booking pages ask this page to switch pages when someone clicks a link
+window.addEventListener("message", function (e) {
+  if (!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.googleusercontent\.com$/.test(e.origin) &&
+      e.origin !== "https://script.google.com") return;
+  var d = e.data;
+  if (!d || d.mra !== "nav" || typeof d.search !== "string") return;
+  var s = cleanSearch(d.search);
+  if (s !== cleanSearch(location.search)) history.pushState(null, "", location.pathname + s);
+  show(s);
+});
+
+// Browser back / forward buttons
+window.addEventListener("popstate", function () { show(location.search); });
+
+show(location.search);
+</script>
+</body>
+</html>
